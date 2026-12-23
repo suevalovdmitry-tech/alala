@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sparkles, Settings, LogOut, User } from 'lucide-react';
+import { Menu, X, Sparkles, Settings, LogOut, User, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const { user, profile, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const navItems = [
     { label: 'Главная', path: '/' },
@@ -50,6 +52,9 @@ export default function Header() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
+            <button onClick={toggleTheme} className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors" title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}>
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             <Link to="/settings" className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors" title="Настройки">
               <Settings className="w-5 h-5" />
             </Link>
