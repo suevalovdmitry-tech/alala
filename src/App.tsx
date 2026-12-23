@@ -25,6 +25,7 @@ import AffiliatePage from './pages/AffiliatePage';
 import BlogPage from './pages/BlogPage';
 import ApiPage from './pages/ApiPage';
 import HelpPage from './pages/HelpPage';
+import GalleryPage from './pages/GalleryPage';
 
 function App() {
   return (
@@ -47,6 +48,7 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/api" element={<ApiPage />} />
                 <Route path="/help" element={<HelpPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 

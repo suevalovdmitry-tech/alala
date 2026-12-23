@@ -14,6 +14,7 @@ export default function Header() {
     { label: 'Главная', path: '/' },
     { label: 'Возможности', path: '/features' },
     { label: 'Инструменты', path: '/tools' },
+    { label: 'Галерея', path: '/gallery' },
     { label: 'Шаблоны', path: '/templates' },
     { label: 'Создать', path: '/create' },
     { label: 'Проекты', path: '/projects' },

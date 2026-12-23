@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Wand2, Play, Clock, Film, Video, Palette, FileText } from 'lucide-react';
+import { Wand2, Play, Clock, Film, Video, Palette, FileText, Mic, MicOff } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/AuthContext';
+import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { supabase } from '../lib/supabase';
 
 const styles = [
@@ -19,6 +20,7 @@ const styles = [
 export default function CreatePage() {
   const toast = useToast();
   const { user } = useAuth();
+  const { isListening, transcript, startListening, stopListening, isSupported } = useSpeechRecognition();
   const [prompt, setPrompt] = useState('');
   const [selectedStyle, setSelectedStyle] = useState('realism');
   const [selectedRatio, setSelectedRatio] = useState('9:16');
@@ -26,6 +28,12 @@ export default function CreatePage() {
   const selectedModel = 'pro';
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGenerated, setIsGenerated] = useState(false);
+
+  useEffect(() => {
+    if (transcript) {
+      setPrompt(prev => prev + ' ' + transcript);
+    }
+  }, [transcript]);
 
   const handleGenerate = async () => {
     if (!prompt.trim() || !user) return;
@@ -123,8 +131,36 @@ export default function CreatePage() {
             </div>
 
             <div className="p-5 rounded-xl bg-gray-900/50 border border-white/5">
-              <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-violet-400" />Опишите видео</h3>
-              <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Например: Кинематографический ролик о одиноком воине..." className="w-full h-28 p-4 rounded-lg bg-gray-800/50 border border-white/5 text-white placeholder-gray-500 text-sm resize-none focus:outline-none focus:border-violet-500/50" />
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2"><FileText className="w-4 h-4 text-violet-400" />Опишите видео</h3>
+                {isSupported && (
+                  <button
+                    onClick={isListening ? stopListening : startListening}
+                    className={`p-2 rounded-lg transition-all ${
+                      isListening 
+                        ? 'bg-red-500/20 text-red-400 animate-pulse' 
+                        : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+                    }`}
+                    title={isListening ? 'Остановить запись' : 'Голосовой ввод'}
+                  >
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </button>
+                )}
+              </div>
+              <textarea 
+                value={prompt} 
+                onChange={(e) => setPrompt(e.target.value)} 
+                placeholder={isListening ? "🎤 Говорите... Ваш голос будет преобразован в текст" : "Например: Кинематографический ролик о одиноком воине..."} 
+                className={`w-full h-28 p-4 rounded-lg bg-gray-800/50 border text-white placeholder-gray-500 text-sm resize-none focus:outline-none focus:border-violet-500/50 ${
+                  isListening ? 'border-red-500/50' : 'border-white/5'
+                }`} 
+              />
+              {isListening && (
+                <div className="mt-2 flex items-center gap-2 text-xs text-red-400">
+                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  <span>Запись голоса... Говорите чётко</span>
+                </div>
+              )}
               <div className="flex items-center justify-between mt-4">
                 <div className="flex items-center gap-4 text-xs text-gray-500">
                   <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {selectedDuration === 'auto' ? '30' : selectedDuration}с</span>
