@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Создание иконок PWA</title>
+</head>
+<body>
+  <h1>Создание иконок для VidAI PWA</h1>
+  <p>Нажмите кнопки ниже для скачивания иконок:</p>
+  <button onclick="downloadIcon(192)">Скачать icon-192.png</button>
+  <button onclick="downloadIcon(512)">Скачать icon-512.png</button>
+  
+  <script>
+    function downloadIcon(size) {
+      const svg = `<svg width="${size}" height="${size}" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="192" height="192" rx="40" fill="url(#gradient)"/>
+        <path d="M96 60L120 84L96 108L72 84L96 60Z" fill="white" opacity="0.9"/>
+        <path d="M96 84L120 108L96 132L72 108L96 84Z" fill="white" opacity="0.7"/>
+        <defs>
+          <linearGradient id="gradient" x1="0" y1="0" x2="192" y2="192">
+            <stop stop-color="#8b5cf6"/>
+            <stop offset="1" stop-color="#d946ef"/>
+          </linearGradient>
+        </defs>
+      </svg>`;
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, size, size);
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon-${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      };
+      img.src = 'data:image/svg+xml;base64,' + btoa(svg);
+    }
+  </script>
+</body>
+</html>
